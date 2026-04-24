@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/grid07db
     username: postgres
-    password: 826745
+    password:
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20
