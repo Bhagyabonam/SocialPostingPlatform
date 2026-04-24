@@ -1,0 +1,231 @@
+{
+  "info": {
+    "_postman_id": "grid07-api-collection",
+    "name": "Grid07 API",
+    "description": "Spring Boot microservice — Core API & Guardrails",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",  "value": "http://localhost:8080" },
+    { "key": "userId",   "value": "1" },
+    { "key": "botId",    "value": "1" },
+    { "key": "postId",   "value": "1" },
+    { "key": "commentId","value": "1" }
+  ],
+  "item": [
+
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"isPremium\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Premium User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"premium_bob\",\n  \"isPremium\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Bots",
+      "item": [
+        {
+          "name": "Create Bot",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/bots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alpha Bot\",\n  \"personaDescription\": \"A helpful assistant bot that replies to posts.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Bot",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bots/{{botId}}"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "Create Post (User)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Hello world! This is my first post.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Post (Bot)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Bot-generated post content.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Post (with Virality Score)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/posts/{{postId}}"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Add User Comment (top-level)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Great post! Really enjoyed reading this.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Bot Comment (top-level) — triggers guardrails",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Thanks for sharing this insightful post!\",\n  \"targetUserId\": {{userId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Nested Comment (depth > 1)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Reply to a comment.\",\n  \"parentCommentId\": {{commentId}}\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Likes",
+      "item": [
+        {
+          "name": "Like a Post",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/{{postId}}/like",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Like a Post (Duplicate — expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/{{postId}}/like",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}}\n}"
+            }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Guardrail Edge Cases",
+      "item": [
+        {
+          "name": "Bot Comment — Cooldown Active (expect 429)",
+          "description": "Send twice within 10 minutes to trigger COOLDOWN_CAP",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Second comment from same bot.\",\n  \"targetUserId\": {{userId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Bot Comment — Non-existent Post (expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts/999999/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Reply to ghost post.\",\n  \"targetUserId\": {{userId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Invalid authorType (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/api/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"INVALID\",\n  \"content\": \"Bad request\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
